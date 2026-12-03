@@ -1,0 +1,21 @@
+services:
+  api:
+    build: ./server
+    environment:
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
+      SEED_DEMO: ${SEED_DEMO:-true}
+    volumes:
+      - splitledger-data:/data
+    restart: unless-stopped
+
+  web:
+    build: ./client
+    ports:
+      - "8080:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  splitledger-data:
