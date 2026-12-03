@@ -7,6 +7,12 @@ import ErrorText from "./ErrorText";
 const CATEGORIES = ["general", "food", "travel", "rent", "utilities", "groceries", "entertainment", "shopping"];
 const SPLIT_LABEL: Record<SplitType, string> = { equal: "Equally", exact: "Exact amounts", percent: "Percentages", shares: "Shares" };
 
+// toISOString() is UTC, which is "yesterday" for anyone east of Greenwich after midnight
+function localToday() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
 interface Props {
   members: Member[];
   currency: string;
@@ -22,7 +28,7 @@ export default function ExpenseForm({ members, currency, meId, initial, onSubmit
   const [amountText, setAmountText] = useState(initial ? (initial.amount / 100).toFixed(2) : "");
   const [category, setCategory] = useState(initial?.category ?? "general");
   const [paidBy, setPaidBy] = useState(initial?.paidBy ?? meId);
-  const [spentOn, setSpentOn] = useState(initial?.spentOn ?? new Date().toISOString().slice(0, 10));
+  const [spentOn, setSpentOn] = useState(initial?.spentOn ?? localToday());
   const [splitType, setSplitType] = useState<SplitType>(initial?.splitType ?? "equal");
   const [included, setIncluded] = useState<Set<number>>(
     new Set(initial ? initial.splits.map((s) => s.userId) : members.map((m) => m.id)),
